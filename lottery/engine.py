@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 import random
+import math
 from typing import Iterable
 
 @dataclass(frozen=True)
@@ -65,12 +66,21 @@ def generate_ticket(game: str, history: list[Draw], seed: int | None = None,
     c = CONFIG[game]; rng = random.Random(seed); recent = history[-window:]
     def weights(field: str, maximum: int) -> list[float]:
         counts = frequency(recent, field)
-        return [1.0 + alpha * counts[n] for n in range(1, maximum + 1)]
+        values = [counts[n] for n in range(1, maximum + 1)]
+        mean = sum(values) / maximum
+        variance = sum((x - mean) ** 2 for x in values) / maximum
+        scale = variance ** 0.5
+        if scale == 0:
+            return [1.0] * maximum
+        # Positive alpha favors recent hot numbers; negative alpha tests cold-number
+        # bias. Exponential z-score weights stay positive and are scale-stable.
+        zscores = [(x - mean) / scale for x in values]
+        return [math.exp(max(-4.0, min(4.0, alpha * z))) for z in zscores]
     front = _weighted_pick(list(range(1, c["front_max"] + 1)), weights("front", c["front_max"]), c["front_n"], rng)
     back = _weighted_pick(list(range(1, c["back_max"] + 1)), weights("back", c["back_max"]), c["back_n"], rng)
     return {"front": front, "back": back, "metrics": shape_metrics(front),
             "alpha": alpha, "window": window,
-            "method": f"近{window}期频次平滑加权 α={alpha:g}（仅为启发式）"}
+            "method": f"近{window}期标准化频次权重 α={alpha:g}（正值偏热、负值偏冷；仅为启发式）"}
 
 def _score_ticket(game: str, ticket: dict, actual: Draw) -> tuple[int, int]:
     return len(set(ticket["front"]) & set(actual.front)), len(set(ticket["back"]) & set(actual.back))
@@ -85,7 +95,7 @@ def tune_strategy(game: str, history: list[Draw], min_history: int = 160,
     split = len(history) - validation_size
     train, valid = history[:split], history[split:]
     candidates = [(w, a) for w in (30, 60, 100, 200) if w <= len(train)
-                  for a in (0.0, 0.15, 0.35, 0.65, 1.0)]
+                  for a in (-1.0, -0.5, -0.25, 0.0, 0.15, 0.35, 0.65, 1.0)]
     results = []
     for window, alpha in candidates:
         front_hits = back_hits = 0
