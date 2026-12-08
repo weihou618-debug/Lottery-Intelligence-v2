@@ -1,14 +1,14 @@
-"""Leakage-safe adaptive number scoring with a permanent uniform baseline.
+"""Leakage-safe adaptive inclusion-probability models.
 
-This is a model-selection experiment, not a claim that past lottery draws predict
-future independent draws. Candidate distributions are accepted only when they
-beat the uniform baseline in both chronological validation blocks; otherwise
-the selector returns uniform probabilities.
+The output is a marginal probability that each number appears in a draw.
+Probabilities sum to the number of balls drawn (not one). Candidates are
+accepted only if they beat the uniform inclusion baseline in both chronological
+validation blocks. This is research tooling, not a claim of predictive edge.
 """
 from __future__ import annotations
 
 from math import exp, log
-from typing import Iterable, Sequence
+from typing import Sequence
 
 CANDIDATES = (
     ("uniform", "uniform", 0),
@@ -30,12 +30,20 @@ def probabilities(
     draws: Sequence[object], field: str, maximum: int,
     kind: str = "bayes", parameter: int = 0, prior: float = 1.0,
 ) -> list[float]:
-    """Return a normalized marginal distribution over 1..maximum."""
+    """Estimate marginal inclusion probabilities for numbers 1..maximum."""
     if maximum < 1 or prior <= 0:
         raise ValueError("maximum and prior must be positive")
+    if kind not in {"uniform", "bayes", "window", "decay"}:
+        raise ValueError("unknown probability model")
     selected = list(draws)
     if kind == "window" and parameter:
         selected = selected[-parameter:]
+    draw_size = (
+        sum(len(_draw_values(d, field)) for d in selected) / len(selected)
+        if selected else 0.0
+    )
+    if not selected or kind == "uniform":
+        return [draw_size / maximum] * maximum
     counts = [0.0] * maximum
     total_weight = 0.0
     for age, draw in enumerate(reversed(selected)):
@@ -44,10 +52,13 @@ def probabilities(
         for number in _draw_values(draw, field):
             if 1 <= number <= maximum:
                 counts[number - 1] += weight
-    denom = sum(counts) + prior * maximum
-    if denom <= 0:
-        return [1.0 / maximum] * maximum
-    return [(value + prior) / denom for value in counts]
+    # Beta-style shrinkage toward the known uniform inclusion rate k / N.
+    prior_rate = draw_size / maximum
+    denom = total_weight + prior
+    return [
+        min(1.0, max(1e-12, (value + prior * prior_rate) / denom))
+        for value in counts
+    ]
 
 
 def _mean_log_score(
@@ -58,27 +69,31 @@ def _mean_log_score(
     scores: list[float] = []
     for target_index in range(start, end):
         past = history[:target_index]
-        probs = probabilities(past, field, maximum, kind, parameter)
-        actual = _draw_values(history[target_index], field)
-        scores.extend(log(max(probs[n - 1], 1e-15)) for n in actual)
+        q = probabilities(past, field, maximum, kind, parameter)
+        actual = set(_draw_values(history[target_index], field))
+        for number, probability in enumerate(q, start=1):
+            p = min(1 - 1e-12, max(1e-12, probability))
+            scores.append(log(p) if number in actual else log(1 - p))
     return sum(scores) / len(scores) if scores else float("-inf")
 
 
 def select_model(
     history: Sequence[object], field: str, maximum: int,
     validation_size: int = 80, min_history: int = 160,
-    minimum_gain: float = 0.001,
+    minimum_gain: float = 0.0001,
 ) -> dict:
     """Select only if a candidate beats uniform in both validation halves.
 
-    Validation is chronological and every validation prediction sees only
-    earlier draws. The returned distribution is refit on all supplied history.
+    Each validation prediction sees only earlier draws. If no candidate passes,
+    uniform is retained. The selected model is refit on all supplied history.
     """
+    if maximum < 1:
+        raise ValueError("maximum must be positive")
     if len(history) < min_history + validation_size:
         return {
             "selected": "uniform", "accepted": False,
             "reason": "历史数据不足，保留均匀基准",
-            "probabilities": [1.0 / maximum] * maximum,
+            "probabilities": [0.0] * maximum,
             "validation_size": 0,
         }
     start = len(history) - validation_size
@@ -100,7 +115,7 @@ def select_model(
         return {
             "selected": "uniform", "accepted": False,
             "reason": "候选模型未能在两个时间验证区间稳定胜过均匀基准",
-            "probabilities": [1.0 / maximum] * maximum,
+            "probabilities": probabilities(history, field, maximum, "uniform"),
             "validation_size": validation_size,
             "baseline_log_score": (baseline_a + baseline_b) / 2,
         }
