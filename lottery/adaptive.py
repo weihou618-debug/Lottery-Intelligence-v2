@@ -93,7 +93,7 @@ def select_model(
         return {
             "selected": "uniform", "accepted": False,
             "reason": "历史数据不足，保留均匀基准",
-            "probabilities": [0.0] * maximum,
+            "probabilities": probabilities(history, field, maximum, "uniform"),
             "validation_size": 0,
         }
     start = len(history) - validation_size
