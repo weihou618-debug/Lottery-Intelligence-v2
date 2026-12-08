@@ -30,6 +30,8 @@ jobs:
         run: |
           mkdir -p _site
           cp -R mobile/. _site/
+          mkdir -p _site/data
+          cp data/ssq.csv data/dlt.csv _site/data/
           touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
