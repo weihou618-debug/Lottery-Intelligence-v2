@@ -12,7 +12,7 @@
 <p class="notice" style="text-align:center;padding:12px 6px">数据源：项目历史数据镜像；联网时检查更新，离线使用缓存。彩票开奖结果随机，仅供娱乐研究。</p></main>
 <nav class="nav"><button class="active" onclick="showView('home',this)"><span>⌂</span>总览</button><button onclick="showView('pick',this)"><span>✦</span>智能选号</button><button onclick="showView('stats',this)"><span>▦</span>号码统计</button><button onclick="showView('record',this)"><span>◷</span>回测记录</button></nav>
 <script>
-const BASE='https://raw.githubusercontent.com/weihou618-debug/Lottery-Intelligence-v2/main/data/';
+const BASE='./data/';
 const cfg={ssq:{fn:6,fm:33,bn:1,bm:16},dlt:{fn:5,fm:35,bn:2,bm:12}};
 let game='ssq',hist={ssq:[],dlt:[]},seedCounter=0;
 const $=id=>document.getElementById(id), fmt=n=>String(n).padStart(2,'0');
