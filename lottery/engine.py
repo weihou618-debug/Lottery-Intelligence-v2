@@ -86,30 +86,54 @@ def _score_ticket(game: str, ticket: dict, actual: Draw) -> tuple[int, int]:
     return len(set(ticket["front"]) & set(actual.front)), len(set(ticket["back"]) & set(actual.back))
 
 def tune_strategy(game: str, history: list[Draw], min_history: int = 160,
-                  validation_size: int = 40, seed: int = 20261208) -> dict:
-    """Choose heuristic settings on a trailing validation segment of supplied past data.
-    Caller must pass only data available before the future draw being predicted.
+                  validation_size: int = 80, seed: int = 20261208) -> dict:
+    """Conservative tuning with a two-block stability gate.
+
+    Only the supplied past history is used. A non-uniform setting is accepted
+    only when it beats the uniform baseline in BOTH chronological halves of
+    the validation segment by a minimum normalized margin. Otherwise alpha=0.
     """
     if len(history) < min_history:
         raise ValueError(f"训练至少需要 {min_history} 期历史数据")
+    if validation_size < 20:
+        raise ValueError("validation_size 至少为20期，才能分成两个稳定性验证区间")
     split = len(history) - validation_size
     train, valid = history[:split], history[split:]
-    candidates = [(w, a) for w in (30, 60, 100, 200) if w <= len(train)
-                  for a in (-1.0, -0.5, -0.25, 0.0, 0.15, 0.35, 0.65, 1.0)]
+    windows = [w for w in (30, 60, 100) if w <= len(train)]
+    if not windows:
+        raise ValueError("用于调参的训练历史不足30期")
+    baseline_window = 100 if 100 in windows else max(windows)
+    candidates = [(baseline_window, 0.0)] + [
+        (w, a) for w in windows for a in (-0.25, 0.25)
+    ]
     results = []
+    half = len(valid) // 2
     for window, alpha in candidates:
-        front_hits = back_hits = 0
+        scores = []
         for i, actual in enumerate(valid):
+            # Identical per-draw seeds make candidate comparisons paired/fair.
             past = history[:split + i]
             ticket = generate_ticket(game, past, seed=seed + i, alpha=alpha, window=window)
-            f, b = _score_ticket(game, ticket, actual); front_hits += f; back_hits += b
+            f, b = _score_ticket(game, ticket, actual)
+            c = CONFIG[game]
+            scores.append(f / c["front_n"] + b / c["back_n"])
         results.append({"window": window, "alpha": alpha,
-                        "front_avg": front_hits / len(valid), "back_avg": back_hits / len(valid)})
-    # Front and back averages are normalized by number of balls to make games comparable.
-    c = CONFIG[game]
-    best = max(results, key=lambda x: (x["front_avg"] / c["front_n"] + x["back_avg"] / c["back_n"]))
-    return {"selected": best, "validation_draws": len(valid), "candidates_tested": len(results),
-            "warning": "参数只在过去验证段中表现较好，可能是随机波动；不代表未来中奖概率提升。"}
+                        "score": sum(scores) / len(scores),
+                        "first_half_score": sum(scores[:half]) / half,
+                        "second_half_score": sum(scores[half:]) / (len(scores) - half)})
+    baseline = next(x for x in results if x["alpha"] == 0.0)
+    # Require repeatable gains in both chronological halves; tiny gains are
+    # treated as noise. This sharply limits winner's-curse parameter selection.
+    min_gain = 0.01
+    stable = [x for x in results if x["alpha"] != 0.0
+              and x["first_half_score"] >= baseline["first_half_score"] + min_gain
+              and x["second_half_score"] >= baseline["second_half_score"] + min_gain]
+    selected = max(stable, key=lambda x: x["score"]) if stable else baseline
+    return {"selected": selected, "validation_draws": len(valid),
+            "candidates_tested": len(results), "stable_candidates": len(stable),
+            "baseline_score": baseline["score"],
+            "selection_rule": "nonzero alpha must beat uniform baseline by >=0.01 in both chronological validation halves; otherwise alpha=0",
+            "warning": "双区间门槛用于降低过拟合，不证明未来有优势；alpha=0为均匀选号基线。"}
 
 def walk_forward_backtest(game: str, draws: list[Draw], window: int = 100,
                           trials: int = 300, seed: int = 20261208) -> dict:
