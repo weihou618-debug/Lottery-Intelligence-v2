@@ -7,7 +7,7 @@ class EngineTests(unittest.TestCase):
         self.assertGreater(len(load_history("ssq")), 3500)
         self.assertGreater(len(load_history("dlt")), 2900)
     def test_latest_draws_are_current_snapshot(self):
-        self.assertEqual(load_history("ssq")[-1].issue, "2026140")
+        self.assertEqual(load_history("ssq")[-1].issue, "2026141")
         self.assertEqual(load_history("dlt")[-1].issue, "26140")
     def test_ticket_rules(self):
         for game in ("ssq", "dlt"):
