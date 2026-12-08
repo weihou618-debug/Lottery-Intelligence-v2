@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - name: Run tests
         run: python -m unittest discover -s tests -v
-      - name: Run strict rolling backtest and save per-draw evidence
+      - name: Audit historical lottery data\n        run: python -m research.audit_history --output research/results/history_audit.json\n      - name: Run strict rolling backtest and save per-draw evidence
         run: python -m research.rolling_backtest --test-draws 300 --max-training 800 --output research/results
       - name: Upload rolling backtest evidence
         uses: actions/upload-artifact@v4
