@@ -18,7 +18,7 @@ jobs:
       - name: Audit historical lottery data
         run: python -m research.audit_history --output research/results/history_audit.json
       - name: Compare fixed single-ticket methods with strict rolling evaluation
-        run: python -m research.compare_methods --test-draws 300 --max-training 800 --output research/results
+        run: python -m research.compare_methods --test-draws 1000 --max-training 800 --output research/results
       - name: Upload rolling backtest evidence
         uses: actions/upload-artifact@v4
         with:
