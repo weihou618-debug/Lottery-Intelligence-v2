@@ -30,20 +30,25 @@ def _score(front_hits: int, back_hits: int, game: str) -> float:
     return front_hits / cfg["front_n"] + back_hits / cfg["back_n"]
 
 
-def _bootstrap_ci(values: list[float], seed: int, samples: int = 5000) -> tuple[float, float]:
+def _bootstrap_ci(values: list[float], seed: int, samples: int = 5000, block_length: int = 5) -> tuple[float, float]:
     if not values:
         return 0.0, 0.0
     rng = random.Random(seed)
     n = len(values)
+    block_length = max(1, min(block_length, n))
     means = []
     for _ in range(samples):
-        means.append(sum(values[rng.randrange(n)] for _ in range(n)) / n)
+        sample = []
+        while len(sample) < n:
+            start = rng.randrange(n)
+            sample.extend(values[(start + j) % n] for j in range(block_length))
+        means.append(sum(sample[:n]) / n)
     means.sort()
     return means[int(0.025 * (samples - 1))], means[int(0.975 * (samples - 1))]
 
 
 def run_backtest(game: str, draws: list[Draw], test_draws: int = 300,
-                 max_training: int = 800, validation_size: int = 40,
+                 max_training: int = 800, validation_size: int = 80,
                  seed: int = 20261208) -> dict:
     if game not in CONFIG:
         raise ValueError(f"未知彩种: {game}")
@@ -121,6 +126,7 @@ def run_backtest(game: str, draws: list[Draw], test_draws: int = 300,
         "random_normalized_score": statistics.mean(r["random_normalized_score"] for r in rows),
         "paired_mean_score_difference": statistics.mean(diffs),
         "paired_difference_bootstrap_95pct_ci": [ci_low, ci_high],
+        "confidence_interval_method": "paired circular moving-block bootstrap, block_length=5, 5000 resamples",
         "positive_draw_differences": sum(x > 0 for x in diffs),
         "negative_draw_differences": sum(x < 0 for x in diffs),
         "tie_draw_differences": sum(x == 0 for x in diffs),
@@ -168,7 +174,7 @@ def main() -> None:
     parser.add_argument("--games", nargs="+", choices=("ssq", "dlt"), default=("ssq", "dlt"))
     parser.add_argument("--test-draws", type=int, default=300)
     parser.add_argument("--max-training", type=int, default=800)
-    parser.add_argument("--validation-size", type=int, default=40)
+    parser.add_argument("--validation-size", type=int, default=80)
     parser.add_argument("--seed", type=int, default=20261208)
     parser.add_argument("--output", type=Path, default=Path("research/results"))
     args = parser.parse_args()
