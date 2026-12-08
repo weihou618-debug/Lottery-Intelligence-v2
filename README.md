@@ -1,29 +1,24 @@
 # Lottery Intelligence v2
 
-Windows 本地彩票历史数据分析工具，支持双色球与大乐透。项目定位为统计研究和娱乐用途，不承诺预测中奖。
+Windows 本地彩票历史数据分析工具，支持双色球与超级大乐透。定位为数据统计和娱乐研究，不承诺预测中奖。
 
-## 当前功能
-- 内置历史 CSV：双色球 3,528 条、大乐透 2,948 条（上游数据集记录于 2026-11-16；以 `data/source_validation.json` 为准）。
-- 启动时尝试联网刷新；失败时继续使用内置数据。成功下载的数据保存在本机 `%LOCALAPPDATA%/LotteryIntelligence/data`。
+## 已实现
+- 内置历史快照：双色球 3,537 期（最新 2026140，2026-12-06）；大乐透 2,958 期（最新 26140，2026-12-07）。
+- 启动时尝试联网更新；失败时保留现有数据，不用旧数据覆盖新数据。
 - 号码频次、出现比例、当前遗漏、近期开奖列表。
-- 近 100 期频次平滑加权组合建议，公开展示方法。
-- 时间顺序滚动回测，并与随机选号基线比较。
-- GitHub Actions 在 Windows 环境运行测试并构建便携版 ZIP。
+- 参数自我优化：在过去的验证数据上比较多个历史窗口和频次权重，选出验证段得分较高的一组参数。
+- 时间顺序回测，并与随机选号基线比较。
+- Windows 独立程序自动构建。
+
+## “自我训练”说明
+程序没有训练出能预测随机开奖的 AI。这里的训练是严格按时间顺序，用过去历史数据比较参数组合，再选择验证段表现较好的统计启发式参数。它可能只是适配了过去的随机波动，不能证明未来中奖概率更高。每次更换彩种都需单独训练。
 
 ## 使用
-推荐 Windows 10/11。解压 GitHub Actions 生成的 `LotteryIntelligence-Windows.zip`，运行其中的 `LotteryIntelligence.exe`。
+Windows 10/11：在 GitHub Actions 成功运行记录下载 `LotteryIntelligence-Windows` artifact，解压后运行 `LotteryIntelligence.exe`。
+本地开发：`python -m unittest discover -s tests -v`，然后 `python app.py`。
 
-本地开发运行：
-```powershell
-python -m unittest discover -s tests -v
-python app.py
-```
+## 数据来源
+当前内置快照取自公开每日更新项目 `ahbencat/futurefortune` 的 `datas/ssq_all_data.json` 与 `datas/dlt_all_data.json`。上游项目列出的最新期号与日期记录在 `data/source_validation.json`。数据源属于第三方公开整理，不等同官方实时接口；程序保留数据校验并在刷新失败时不覆盖现有数据。重要开奖信息请以福彩/体彩官方公告为准。
 
-## 自动构建
-每次推送到 main 会自动运行测试和打包。打开仓库 Actions，进入最新的 `Windows build and tests` 运行记录，在成功的运行页面下载 `LotteryIntelligence-Windows` artifact。
-
-## 数据来源与限制
-内置数据来自公开 GitHub 数据镜像 `cs4745/PickWise` 的 `data/ssq.csv` 和 `data/dlt.csv`。上游数据说明其来源包含中国福彩网/中国体育彩票等。请查看 `data/source_validation.json` 中的采集时间、校验摘要和缺失日期警告。程序启动时尝试从该镜像拉取最新 CSV；这依赖网络及上游维护状态，不等同于官方实时接口保证。
-
-## 重要声明
-彩票开奖结果具有随机性。历史频次、遗漏、和值等统计不改变理论中奖概率；回测也不能证明未来预测能力。本软件仅供娱乐与数据分析研究，请理性购彩。
+## 免责声明
+彩票开奖结果具有随机性。历史频次、遗漏、和值、参数训练和回测都不能改变理论中奖概率。本软件仅供娱乐与数据研究，请理性购彩。
