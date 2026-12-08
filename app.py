@@ -3,7 +3,7 @@ import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
 from lottery.data import load_history, update_history
-from lottery.engine import CONFIG, generate_ticket, number_table, shape_metrics, walk_forward_backtest
+from lottery.engine import CONFIG, generate_ticket, number_table, walk_forward_backtest, tune_strategy
 
 BG = "#0b1220"; PANEL = "#131f33"; FG = "#e8eef8"; MUTED = "#91a3bd"; ACCENT = "#55c2ff"
 
@@ -17,6 +17,7 @@ class LotteryApp(tk.Tk):
         self.game = tk.StringVar(value="ssq")
         self.status = tk.StringVar(value="正在读取本地历史数据…")
         self.histories = {}
+        self.model_params = {}
         self._style()
         self._build()
         self.reload()
@@ -79,7 +80,9 @@ class LotteryApp(tk.Tk):
     def _pick_ui(self):
         ttk.Label(self.pick, text="组合建议", style="Title.TLabel").pack(anchor="w", pady=(0,8))
         ttk.Label(self.pick, text="采用近 100 期频次平滑加权抽样；可重复生成不同组合。该方法仅为透明的统计启发式，不是预测模型。", style="Muted.TLabel", wraplength=900).pack(anchor="w", pady=(0,18))
-        ttk.Button(self.pick, text="生成一组号码", command=self.make_ticket).pack(anchor="w")
+        actions = ttk.Frame(self.pick); actions.pack(anchor="w")
+        ttk.Button(actions, text="自我训练 / 优化参数", command=self.train_model).pack(side="left", padx=(0,10))
+        ttk.Button(actions, text="生成一组号码", command=self.make_ticket).pack(side="left")
         self.ticket_front = ttk.Label(self.pick, text="前区：等待生成", style="Hero.TLabel"); self.ticket_front.pack(anchor="w", pady=(28,8))
         self.ticket_back = ttk.Label(self.pick, text="后区：等待生成", font=("Microsoft YaHei UI", 19, "bold")); self.ticket_back.pack(anchor="w", pady=8)
         self.ticket_info = ttk.Label(self.pick, text="", style="Muted.TLabel"); self.ticket_info.pack(anchor="w", pady=18)
@@ -117,11 +120,27 @@ class LotteryApp(tk.Tk):
     def make_ticket(self):
         h = self.histories.get(self.game.get(), [])
         if not h: return
-        t = generate_ticket(self.game.get(), h)
+        tune = self.model_params.get(self.game.get(), {"selected": {"window": 100, "alpha": 0.0}})
+        selected = tune["selected"]
+        t = generate_ticket(self.game.get(), h, alpha=selected["alpha"], window=selected["window"])
         self.ticket_front.configure(text="前区：" + "  ".join(f"{n:02d}" for n in t["front"]))
         self.ticket_back.configure(text="后区：" + "  ".join(f"{n:02d}" for n in t["back"]))
         m = t["metrics"]
         self.ticket_info.configure(text=f'{t["method"]}\n和值 {m["sum"]} · 奇偶 {m["odd"]}:{m["even"]} · 连号对数 {m["consecutive_pairs"]}')
+
+    def train_model(self):
+        h = self.histories.get(self.game.get(), [])
+        try:
+            result = tune_strategy(self.game.get(), h[-500:])
+            self.model_params[self.game.get()] = result
+            chosen = result['selected']
+            messagebox.showinfo('参数训练完成',
+                f'已比较 {result["candidates_tested"]} 组参数，验证 {result["validation_draws"]} 期。\\n'
+                f'当前选择：窗口 {chosen["window"]} 期，α={chosen["alpha"]}。\\n\\n'
+                f'{result["warning"]}')
+            self.status.set(f'参数优化完成：{self.game.get().upper()} · {chosen["window"]}期 / α={chosen["alpha"]}')
+        except Exception as e:
+            messagebox.showerror('训练无法完成', str(e))
 
     def run_backtest(self):
         h = self.histories.get(self.game.get(), [])
