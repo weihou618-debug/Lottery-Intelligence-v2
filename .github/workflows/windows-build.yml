@@ -17,8 +17,14 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Audit historical lottery data
         run: python -m research.audit_history --output research/results/history_audit.json
-      - name: Compare fixed single-ticket methods with strict rolling evaluation
-        run: python -m research.compare_methods --test-draws 1000 --max-training 800 --output research/results
+      - name: Compare fixed single-ticket methods across five random seeds
+        shell: pwsh
+        run: |
+          $seeds = @(20261208, 20261209, 20261210, 20261211, 20261212)
+          foreach ($seed in $seeds) {
+            python -m research.compare_methods --test-draws 1000 --max-training 800 --seed $seed --output "research/results/seed_$seed"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Upload rolling backtest evidence
         uses: actions/upload-artifact@v4
         with:
