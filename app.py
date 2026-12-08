@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from lottery.data import load_history, update_history
 from lottery.engine import CONFIG, generate_ticket, number_table, walk_forward_backtest, tune_strategy
+from lottery.prospective import advance_tracking
 
 BG = "#0b1220"; PANEL = "#131f33"; FG = "#e8eef8"; MUTED = "#91a3bd"; ACCENT = "#55c2ff"
 
@@ -91,6 +92,7 @@ class LotteryApp(tk.Tk):
         ttk.Label(self.backtest, text="滚动历史回测", style="Title.TLabel").pack(anchor="w", pady=(0,8))
         ttk.Label(self.backtest, text="逐期只使用开奖前已知的历史数据生成组合，并与随机选号基线比较。回测结果不代表未来优势。", style="Muted.TLabel", wraplength=900).pack(anchor="w", pady=(0,16))
         ttk.Button(self.backtest, text="运行最近 200 期回测", command=self.run_backtest).pack(anchor="w")
+        ttk.Button(self.backtest, text="启动 / 更新前瞻验证", command=self.run_prospective).pack(anchor="w", pady=(8,0))
         self.backtest_result = tk.Text(self.backtest, height=18, bg=PANEL, fg=FG, relief="flat", font=("Microsoft YaHei UI", 12), padx=14, pady=12)
         self.backtest_result.pack(fill="both", expand=True, pady=16)
 
@@ -155,6 +157,27 @@ class LotteryApp(tk.Tk):
         except Exception as e:
             messagebox.showerror("回测无法运行", str(e))
 
+    def run_prospective(self):
+        game = self.game.get()
+        try:
+            result = advance_tracking(game, self.histories.get(game, []))
+            pending = result['pending']
+            lines = []
+            if pending:
+                locked = pending['locked']
+                lines.append(f"锁定策略：{locked['version']} · 窗口 {locked['window']} · α={locked['alpha']}")
+                lines.append(f"预测锚点：{pending['anchor_issue']}（目标为之后下一期开奖）")
+                lines.append('前区：' + ' '.join(f'{n:02d}' for n in pending['ticket']['front']))
+                lines.append('后区：' + ' '.join(f'{n:02d}' for n in pending['ticket']['back']))
+            lines.append(f"已完成前瞻验证：{result['scored']} 期")
+            if result['scored']:
+                lines.append(f"前区平均命中：{result['front_avg']:.4f}（随机理论期望 {result['random_front_expected']:.4f}）")
+                lines.append(f"后区平均命中：{result['back_avg']:.4f}（随机理论期望 {result['random_back_expected']:.4f}）")
+            lines.append('预测在开奖前写入本地记录；若两次更新间错过多期，只计入锚点后的第一期，不补造历史预测。')
+            self.backtest_result.delete('1.0', 'end')
+            self.backtest_result.insert('end', '\n'.join(lines))
+        except Exception as e:
+            messagebox.showerror('前瞻验证失败', str(e))
     def _auto_update(self):
         result = update_history()
         self.after(0, lambda: self._finish_update(result, quiet=True))
