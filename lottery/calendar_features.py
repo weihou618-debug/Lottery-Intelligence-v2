@@ -32,6 +32,7 @@ def extract_calendar_features(date_text: str) -> dict[str, str]:
     lunar = Solar.fromYmd(year, month, day).getLunar()
     lunar_month = int(lunar.getMonth())
     lunar_day = int(lunar.getDay())
+    is_leap_month = bool(lunar.isLeap())
     day_ganzhi = str(lunar.getDayInGanZhi())
     year_ganzhi = str(lunar.getYearInGanZhi())
     month_ganzhi = str(lunar.getMonthInGanZhi())
@@ -51,7 +52,7 @@ def extract_calendar_features(date_text: str) -> dict[str, str]:
         "lunar_month": str(lunar_month),
         "lunar_day": str(lunar_day),
         "lunar_day_bucket": str((lunar_day - 1) // 10),
-        "lunar_leap_month": str(int(lunar_month < 0)),
+        "lunar_leap_month": str(int(is_leap_month)),
         "year_ganzhi": year_ganzhi,
         "month_ganzhi": month_ganzhi,
         "day_ganzhi": day_ganzhi,
