@@ -164,18 +164,21 @@ class LotteryApp(tk.Tk):
             pending = result['pending']
             lines = []
             if pending:
-                locked = pending['locked']
-                lines.append(f"锁定策略：{locked['version']} · 窗口 {locked['window']} · α={locked['alpha']}")
-                lines.append(f"预测锚点：{pending['anchor_issue']}（目标为之后下一期开奖）")
-                lines.append('前区：' + ' '.join(f'{n:02d}' for n in pending['ticket']['front']))
-                lines.append('后区：' + ' '.join(f'{n:02d}' for n in pending['ticket']['back']))
-            lines.append(f"已完成前瞻验证：{result['scored']} 期")
+                locked = pending['locked_parameters']
+                lines.append(f"锁定训练参数：窗口 {locked['window']} 期 · α={locked['alpha']}")
+                lines.append(f"预测锚点：{pending['anchor_issue']}（预测其后第一期开奖）")
+                lines.append('训练策略前区：' + ' '.join(f'{n:02d}' for n in pending['model_ticket']['front']))
+                lines.append('训练策略后区：' + ' '.join(f'{n:02d}' for n in pending['model_ticket']['back']))
+                lines.append('随机基线前区：' + ' '.join(f'{n:02d}' for n in pending['random_ticket']['front']))
+                lines.append('随机基线后区：' + ' '.join(f'{n:02d}' for n in pending['random_ticket']['back']))
+            lines.append(f"已完成配对前瞻验证：{result['scored']} 期")
             if result['scored']:
-                lines.append(f"前区平均命中：{result['front_avg']:.4f}（随机理论期望 {result['random_front_expected']:.4f}）")
-                lines.append(f"后区平均命中：{result['back_avg']:.4f}（随机理论期望 {result['random_back_expected']:.4f}）")
-            lines.append('预测在开奖前写入本地记录；若两次更新间错过多期，只计入锚点后的第一期，不补造历史预测。')
+                lines.append(f"前区平均命中：训练 {result['model_front_avg']:.4f}；随机 {result['random_front_avg']:.4f}；随机理论期望 {result['random_front_expected']:.4f}")
+                lines.append(f"后区平均命中：训练 {result['model_back_avg']:.4f}；随机 {result['random_back_avg']:.4f}；随机理论期望 {result['random_back_expected']:.4f}")
+            lines.append('两套号码在开奖前同时锁定；只比较实际开奖后的结果，不追溯修改参数。')
+            lines.append('如两次更新间错过多期，只计入锚点后的第一期，不补造历史预测。')
             self.backtest_result.delete('1.0', 'end')
-            self.backtest_result.insert('end', '\n'.join(lines))
+            self.backtest_result.insert('end', '\\n'.join(lines))
         except Exception as e:
             messagebox.showerror('前瞻验证失败', str(e))
     def _auto_update(self):
