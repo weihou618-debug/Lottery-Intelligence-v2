@@ -1,27 +1,27 @@
 {
-  "fetched_at": "2026-11-16T10:27:00+08:00",
-  "mode": "full",
+  "fetched_at": "2026-12-08",
+  "mode": "refresh",
   "games": {
     "ssq": {
       "game": "ssq",
       "name": "双色球",
-      "count": 3528,
+      "count": 3537,
       "new_rows": 0,
       "latest": {
-        "issue": "2026131",
-        "date": "2026-11-15",
+        "issue": "2026140",
+        "date": "2026-12-06",
         "front": [
           1,
+          6,
+          7,
           10,
-          19,
-          26,
-          31,
-          33
+          12,
+          18
         ],
         "back": [
-          15
+          2
         ],
-        "source": "中国福彩网"
+        "source": "ahbencat/futurefortune public daily dataset"
       },
       "earliest": {
         "issue": "2003001",
@@ -42,12 +42,8 @@
       "mode": "full",
       "stop_reason": "complete",
       "validation_errors": 0,
-      "validation_warnings": 1439,
-      "warning_sample": [
-        "2012154: 缺少开奖日期（数据源未提供）",
-        "2012153: 缺少开奖日期（数据源未提供）",
-        "2012152: 缺少开奖日期（数据源未提供）"
-      ],
+      "validation_warnings": 0,
+      "warning_sample": [],
       "sha256": "39e7de945ecd54fb8c2a310f6a3cf5a6988f46952abb6a4cec351ce1f9309aaa",
       "cross_check": {
         "checked": 2089,
@@ -62,23 +58,23 @@
     "dlt": {
       "game": "dlt",
       "name": "超级大乐透",
-      "count": 2948,
+      "count": 2958,
       "new_rows": 0,
       "latest": {
-        "issue": "26130",
-        "date": "2026-11-14",
+        "issue": "26140",
+        "date": "2026-12-07",
         "front": [
-          1,
-          7,
-          11,
-          27,
-          29
+          2,
+          4,
+          12,
+          18,
+          27
         ],
         "back": [
-          2,
-          6
+          5,
+          12
         ],
-        "source": "中国体育彩票"
+        "source": "ahbencat/futurefortune public daily dataset"
       },
       "earliest": {
         "issue": "07001",
@@ -226,9 +222,10 @@
     }
   },
   "sources": {
-    "ssq": "中国福彩网开奖公告（2013 年至今，含开奖日期）+ 500 彩票网历史数据（2003 年首期起，补齐早期，二者重叠期号逐期交叉校验）",
-    "dlt": "中国体育彩票 webapi 历史开奖列表（全量，含开奖日期）+ 500 彩票网历史数据（全量，逐期交叉校验）",
+    "ssq": "ahbencat/futurefortune/datas/ssq_all_data.json；每日更新公开数据镜像；当前快照至2026-12-06",
+    "dlt": "ahbencat/futurefortune/datas/dlt_all_data.json；每日更新公开数据镜像；当前快照至2026-12-07",
     "qxc": "中国体育彩票 webapi 历史开奖列表（全量，含开奖日期）",
     "kl8": "中国福彩网快乐 8 开奖公告（全量，含开奖日期）"
-  }
+  },
+  "notes": "本次快照期数与最新期号来自公开每日更新数据项目。其数据源说明与校验流程请查看上游仓库；本软件仍应以官方开奖公告复核。"
 }
