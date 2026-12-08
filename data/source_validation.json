@@ -1,0 +1,234 @@
+{
+  "fetched_at": "2026-11-16T10:27:00+08:00",
+  "mode": "full",
+  "games": {
+    "ssq": {
+      "game": "ssq",
+      "name": "双色球",
+      "count": 3528,
+      "new_rows": 0,
+      "latest": {
+        "issue": "2026131",
+        "date": "2026-11-15",
+        "front": [
+          1,
+          10,
+          19,
+          26,
+          31,
+          33
+        ],
+        "back": [
+          15
+        ],
+        "source": "中国福彩网"
+      },
+      "earliest": {
+        "issue": "2003001",
+        "date": "",
+        "front": [
+          10,
+          11,
+          12,
+          13,
+          26,
+          28
+        ],
+        "back": [
+          11
+        ],
+        "source": "500彩票网"
+      },
+      "mode": "full",
+      "stop_reason": "complete",
+      "validation_errors": 0,
+      "validation_warnings": 1439,
+      "warning_sample": [
+        "2012154: 缺少开奖日期（数据源未提供）",
+        "2012153: 缺少开奖日期（数据源未提供）",
+        "2012152: 缺少开奖日期（数据源未提供）"
+      ],
+      "sha256": "39e7de945ecd54fb8c2a310f6a3cf5a6988f46952abb6a4cec351ce1f9309aaa",
+      "cross_check": {
+        "checked": 2089,
+        "conflicts": [],
+        "conflict_count": 0
+      },
+      "source_rows": {
+        "中国福彩网": 2089,
+        "500彩票网": 1439
+      }
+    },
+    "dlt": {
+      "game": "dlt",
+      "name": "超级大乐透",
+      "count": 2948,
+      "new_rows": 0,
+      "latest": {
+        "issue": "26130",
+        "date": "2026-11-14",
+        "front": [
+          1,
+          7,
+          11,
+          27,
+          29
+        ],
+        "back": [
+          2,
+          6
+        ],
+        "source": "中国体育彩票"
+      },
+      "earliest": {
+        "issue": "07001",
+        "date": "2007-05-30",
+        "front": [
+          22,
+          24,
+          29,
+          31,
+          35
+        ],
+        "back": [
+          4,
+          11
+        ],
+        "source": "中国体育彩票"
+      },
+      "mode": "full",
+      "stop_reason": "complete",
+      "validation_errors": 0,
+      "validation_warnings": 0,
+      "warning_sample": [],
+      "sha256": "0315d28439b30bb8a7b3a0d49fa5a9516963cd47fa9f499780cb9152bdba8720",
+      "cross_check": {
+        "checked": 2948,
+        "conflicts": [],
+        "conflict_count": 0
+      },
+      "source_rows": {
+        "中国体育彩票": 2948,
+        "500彩票网(仅校验)": 2948
+      }
+    },
+    "qxc": {
+      "game": "qxc",
+      "name": "七星彩",
+      "count": 3415,
+      "new_rows": 0,
+      "latest": {
+        "issue": "26131",
+        "date": "2026-11-15",
+        "front": [
+          4,
+          5,
+          6,
+          1,
+          9,
+          7
+        ],
+        "back": [
+          3
+        ],
+        "source": "中国体育彩票"
+      },
+      "earliest": {
+        "issue": "04101",
+        "date": "2004-05-21",
+        "front": [
+          8,
+          5,
+          5,
+          8,
+          5,
+          1
+        ],
+        "back": [
+          1
+        ],
+        "source": "中国体育彩票"
+      },
+      "mode": "full",
+      "stop_reason": "complete",
+      "validation_errors": 0,
+      "validation_warnings": 0,
+      "warning_sample": [],
+      "sha256": "07ad51913de12b61058b1c1badcef50ac54497e052954b75e1ffcba0ff3c0b34"
+    },
+    "kl8": {
+      "game": "kl8",
+      "name": "快乐8（选十）",
+      "count": 2126,
+      "new_rows": 0,
+      "latest": {
+        "issue": "2026305",
+        "date": "2026-11-15",
+        "front": [
+          1,
+          7,
+          8,
+          9,
+          15,
+          18,
+          26,
+          30,
+          43,
+          45,
+          48,
+          52,
+          58,
+          59,
+          62,
+          65,
+          76,
+          77,
+          78,
+          80
+        ],
+        "back": [],
+        "source": "中国福彩网"
+      },
+      "earliest": {
+        "issue": "2020001",
+        "date": "2020-10-28",
+        "front": [
+          6,
+          8,
+          15,
+          27,
+          28,
+          30,
+          37,
+          38,
+          39,
+          44,
+          46,
+          49,
+          51,
+          52,
+          59,
+          70,
+          75,
+          77,
+          78,
+          80
+        ],
+        "back": [],
+        "source": "中国福彩网"
+      },
+      "mode": "full",
+      "stop_reason": "complete",
+      "validation_errors": 0,
+      "validation_warnings": 0,
+      "warning_sample": [],
+      "sha256": "eeee71a4c1b7a64bb0151926df8edc1cddefbe3c95f16f7140fda04647c50de7"
+    }
+  },
+  "sources": {
+    "ssq": "中国福彩网开奖公告（2013 年至今，含开奖日期）+ 500 彩票网历史数据（2003 年首期起，补齐早期，二者重叠期号逐期交叉校验）",
+    "dlt": "中国体育彩票 webapi 历史开奖列表（全量，含开奖日期）+ 500 彩票网历史数据（全量，逐期交叉校验）",
+    "qxc": "中国体育彩票 webapi 历史开奖列表（全量，含开奖日期）",
+    "kl8": "中国福彩网快乐 8 开奖公告（全量，含开奖日期）"
+  }
+}
