@@ -5,23 +5,23 @@
     "ssq": {
       "game": "ssq",
       "name": "双色球",
-      "count": 3537,
-      "new_rows": 0,
+      "count": 3538,
+      "new_rows": 1,
       "latest": {
-        "issue": "2026140",
-        "date": "2026-12-06",
+        "issue": "2026141",
+        "date": "2026-12-08",
         "front": [
-          1,
-          6,
-          7,
           10,
-          12,
-          18
+          15,
+          20,
+          28,
+          32,
+          33
         ],
         "back": [
-          2
+          1
         ],
-        "source": "ahbencat/futurefortune public daily dataset"
+        "source": "上海市福利彩票发行中心官方网站"
       },
       "earliest": {
         "issue": "2003001",
@@ -39,12 +39,11 @@
         ],
         "source": "500彩票网"
       },
-      "mode": "full",
+      "mode": "official_incremental_update",
       "stop_reason": "complete",
       "validation_errors": 0,
       "validation_warnings": 0,
       "warning_sample": [],
-      "sha256": "39e7de945ecd54fb8c2a310f6a3cf5a6988f46952abb6a4cec351ce1f9309aaa",
       "cross_check": {
         "checked": 2089,
         "conflicts": [],
@@ -53,7 +52,8 @@
       "source_rows": {
         "中国福彩网": 2089,
         "500彩票网": 1439
-      }
+      },
+      "notes": "2026141已依据上海市福利彩票发行中心开奖页面补入。"
     },
     "dlt": {
       "game": "dlt",
@@ -227,5 +227,5 @@
     "qxc": "中国体育彩票 webapi 历史开奖列表（全量，含开奖日期）",
     "kl8": "中国福彩网快乐 8 开奖公告（全量，含开奖日期）"
   },
-  "notes": "本次快照期数与最新期号来自公开每日更新数据项目。其数据源说明与校验流程请查看上游仓库；本软件仍应以官方开奖公告复核。"
+  "notes": "数据快照截至2026-12-08。双色球2026141期已按官方开奖页面补入；历史全量记录仍需持续进行官方逐期复核。原cross_check字段仅代表元数据所记录的交叉核对范围，并非全部记录均已独立核验。"
 }
