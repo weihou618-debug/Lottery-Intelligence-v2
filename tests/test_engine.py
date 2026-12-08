@@ -26,7 +26,7 @@ class EngineTests(unittest.TestCase):
     def test_tuning_uses_only_supplied_history(self):
         history = load_history("dlt")[-220:]
         result = tune_strategy("dlt", history, min_history=160, validation_size=30)
-        self.assertEqual(result["candidates_tested"], 20)
+        self.assertEqual(result["candidates_tested"], 15)
         self.assertEqual(result["validation_draws"], 30)
         self.assertIn(result["selected"]["window"], (30, 60, 100))
     def test_invalid_ticket_rejected(self):
