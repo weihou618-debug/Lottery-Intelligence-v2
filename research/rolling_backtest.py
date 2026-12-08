@@ -178,7 +178,7 @@ def main() -> None:
                               args.max_training, args.validation_size, args.seed)
         write_outputs(result, args.output)
         summaries.append(result["summary"])
-        print(json.dumps(result["summary"], ensure_ascii=False, indent=2))
+        print(json.dumps(result["summary"], ensure_ascii=True, indent=2))
     (args.output / "combined_summary.json").write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
