@@ -17,27 +17,34 @@ class AdaptiveModelTests(unittest.TestCase):
             for _ in range(180)
         ]
 
-    def test_probabilities_are_normalized_and_positive(self):
+    def test_inclusion_probabilities_are_valid_and_sum_to_draw_size(self):
         p = probabilities(self.history, "front", 10, "bayes")
-        self.assertAlmostEqual(sum(p), 1.0)
-        self.assertTrue(all(x > 0 for x in p))
+        self.assertAlmostEqual(sum(p), 3.0)
+        self.assertTrue(all(0 < x < 1 for x in p))
         self.assertGreater(p[0], p[-1])
+
+    def test_uniform_baseline_sums_to_expected_draw_size(self):
+        p = probabilities(self.history, "front", 10, "uniform")
+        self.assertAlmostEqual(sum(p), 3.0)
+        self.assertTrue(all(abs(x - 0.3) < 1e-12 for x in p))
 
     def test_short_history_keeps_uniform_baseline(self):
         result = select_model(self.history[:100], "front", 10)
         self.assertEqual(result["selected"], "uniform")
         self.assertFalse(result["accepted"])
-        self.assertAlmostEqual(sum(result["probabilities"]), 1.0)
+        self.assertAlmostEqual(sum(result["probabilities"]), 3.0)
 
-    def test_no_future_data_is_required_for_probability_fit(self):
+    def test_future_draw_does_not_change_past_fit(self):
         p1 = probabilities(self.history[:100], "front", 10, "bayes")
         p2 = probabilities(self.history[:100] + [Draw((10,), (2,))],
                             "front", 10, "bayes")
         self.assertNotEqual(p1, p2)
 
-    def test_unknown_numbers_do_not_break_normalization(self):
-        p = probabilities(self.history, "front", 10, "window", 30)
-        self.assertAlmostEqual(sum(p), 1.0)
+    def test_window_and_decay_are_normalized_to_draw_size(self):
+        for kind, parameter in (("window", 30), ("decay", 60)):
+            p = probabilities(self.history, "front", 10, kind, parameter)
+            self.assertAlmostEqual(sum(p), 3.0)
+            self.assertTrue(all(0 < x < 1 for x in p))
 
 
 if __name__ == "__main__":
