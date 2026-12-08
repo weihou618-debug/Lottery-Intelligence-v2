@@ -25,10 +25,12 @@ class EngineTests(unittest.TestCase):
         self.assertGreaterEqual(result["random_front_avg"], 0)
     def test_tuning_uses_only_supplied_history(self):
         history = load_history("dlt")[-220:]
-        result = tune_strategy("dlt", history, min_history=160, validation_size=30)
-        self.assertEqual(result["candidates_tested"], 24)
-        self.assertEqual(result["validation_draws"], 30)
+        result = tune_strategy("dlt", history, min_history=160, validation_size=60)
+        self.assertEqual(result["candidates_tested"], 7)
+        self.assertEqual(result["validation_draws"], 60)
         self.assertIn(result["selected"]["window"], (30, 60, 100))
+        self.assertIn(result["selected"]["alpha"], (-0.25, 0.0, 0.25))
+        self.assertLessEqual(result["stable_candidates"], 6)
     def test_invalid_ticket_rejected(self):
         self.assertFalse(validate_draw("ssq", Draw("x", "", (1,1,2,3,4,5), (1,))))
 
