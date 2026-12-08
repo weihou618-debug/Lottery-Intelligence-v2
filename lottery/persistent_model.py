@@ -60,29 +60,29 @@ def predict_probabilities(
         return _uniform(maximum, draw_size)
 
     counts = [0.0] * maximum
-    for draw in history:
+    block_size = n // 3
+    block_counts = [[0.0] * maximum for _ in range(3)]
+    block_lengths = [block_size, block_size, n - 2 * block_size]
+    for index, draw in enumerate(history):
+        block_index = min(2, index // block_size)
         for number in _values(draw, field):
             if 1 <= number <= maximum:
                 counts[number - 1] += 1.0
+                block_counts[block_index][number - 1] += 1.0
     rates = [count / n for count in counts]
 
-    block_size = n // 3
-    blocks = [history[:block_size],
-              history[block_size:2 * block_size],
-              history[2 * block_size:]]
     stable = [False] * maximum
-    for number in range(1, maximum + 1):
+    for number in range(maximum):
         signs = []
         material = True
-        for block in blocks:
-            bn = len(block)
-            hits = sum(number in _values(draw, field) for draw in block)
-            delta = hits / bn - base
+        for block_index in range(3):
+            bn = block_lengths[block_index]
+            delta = block_counts[block_index][number] / bn - base
             se = (base * (1.0 - base) / bn) ** 0.5
             if abs(delta) < 0.75 * se:
                 material = False
             signs.append(1 if delta > 0 else (-1 if delta < 0 else 0))
-        stable[number - 1] = material and signs[0] == signs[1] == signs[2] != 0
+        stable[number] = material and signs[0] == signs[1] == signs[2] != 0
 
     shrink = n / (n + prior_strength)
     raw = [
