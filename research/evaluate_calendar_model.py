@@ -144,7 +144,7 @@ def main() -> None:
         (args.output / f"{game}_calendar_model.json").write_text(
             json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        print(json.dumps(summaries[-1], ensure_ascii=False, indent=2))
+        print(json.dumps(summaries[-1], ensure_ascii=True, indent=2))
     (args.output / "summary.json").write_text(
         json.dumps(summaries, ensure_ascii=False, indent=2), encoding="utf-8"
     )
