@@ -54,8 +54,9 @@ def evaluate(game: str, test_draws: int = 1000, max_training: int = 800,
 
     rows = []
     selections = []
-    for block_start in range(start, len(draws), update_every):
-        block_end = min(len(draws), block_start + update_every)
+    test_end = start + test_draws
+    for block_start in range(start, test_end, update_every):
+        block_end = min(test_end, block_start + update_every)
         train_start = max(0, block_start - max_training)
         training = draws[train_start:block_start]
         training_features = features[train_start:block_start]
