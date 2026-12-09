@@ -43,12 +43,13 @@ def _block_ci(values: list[float], seed: int, samples: int = 3000,
 
 
 def evaluate(game: str, test_draws: int = 1000, max_training: int = 800,
-             update_every: int = 100, seed: int = 20261208) -> dict:
+             update_every: int = 100, seed: int = 20261208,
+             start_index: int | None = None) -> dict:
     draws = load_history(game)
     cfg = CONFIG[game]
     features = [extract_calendar_features(d.date) for d in draws]
-    start = len(draws) - test_draws
-    if start < 360:
+    start = len(draws) - test_draws if start_index is None else start_index
+    if start < 360 or start + test_draws > len(draws):
         raise ValueError("需要至少360期训练历史和指定测试期")
 
     rows = []
@@ -110,6 +111,7 @@ def evaluate(game: str, test_draws: int = 1000, max_training: int = 800,
         "game": game,
         "model": "Gregorian + lunar + Ganzhi + zodiac + five-element + solar-term factors",
         "tested_draws": len(rows),
+        "test_start_index": start,
         "first_test_issue": rows[0]["issue"],
         "last_test_issue": rows[-1]["issue"],
         "max_training_draws": max_training,
