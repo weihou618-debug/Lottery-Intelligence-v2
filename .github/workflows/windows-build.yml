@@ -21,6 +21,8 @@ jobs:
         run: python -m research.audit_history --output research/results/history_audit.json
       - name: Evaluate lunar and Ganzhi calendar factors with strict rolling validation
         run: python -m research.evaluate_calendar_model --test-draws 1000 --max-training 800 --update-every 100 --output research/results/calendar_model
+      - name: Evaluate calendar model across three time windows and five bootstrap seeds
+        run: python -m research.evaluate_calendar_robustness --test-draws 1000 --max-training 800 --update-every 100 --output research/results/calendar_robustness
       - name: Evaluate persistence-filtered model with strict rolling validation
         run: python -m research.evaluate_persistent_model --test-draws 1000 --max-training 800 --update-every 100 --output research/results/persistent_model
       - name: Compare fixed single-ticket methods across five random seeds
