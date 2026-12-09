@@ -30,9 +30,11 @@ def extract_calendar_features(date_text: str) -> dict[str, str]:
         ) from exc
 
     lunar = Solar.fromYmd(year, month, day).getLunar()
-    lunar_month = int(lunar.getMonth())
+    # lunar-python encodes leap months as negative month numbers.
+    raw_lunar_month = int(lunar.getMonth())
+    is_leap_month = raw_lunar_month < 0
+    lunar_month = abs(raw_lunar_month)
     lunar_day = int(lunar.getDay())
-    is_leap_month = bool(lunar.isLeap())
     day_ganzhi = str(lunar.getDayInGanZhi())
     year_ganzhi = str(lunar.getYearInGanZhi())
     month_ganzhi = str(lunar.getMonthInGanZhi())
